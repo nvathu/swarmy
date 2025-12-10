@@ -1,7 +1,11 @@
 import random
 
+import pygame
+
 from swarmy.actuation import Actuation
 import yaml
+
+
 
 class MyController(Actuation):
 
@@ -13,9 +17,30 @@ class MyController(Actuation):
         """
         self.config = config
         self.init_pos = True            # flag to set initial position of the robot
+        self.waiting = False
+        self.stop_until = 0
+        self.wait_time_min = 500
+        self.wait_time_max = 1000
+
+     
+        self.ignore_bumper_until = 0
+        self.ignore_bumper_duration = 1500
+
+    def avoid_walls(self):
+
+        robot_x, robot_y, heading = self.agent.get_position()
+        margin = 20  
 
 
+        static_walls = self.agent.environment.get_static_rect_list()
 
+        for wall in static_walls:
+            wall_rect = wall[1]  
+            if wall_rect.left - margin < robot_x < wall_rect.right + margin and wall_rect.top - margin < robot_y < wall_rect.bottom + margin:
+                self.stepBackward(2)
+                self.turn_right(random.randint(-5, 15))
+                self.stepForward(1)
+                break 
 
     def controller(self):
         """
@@ -37,11 +62,38 @@ class MyController(Actuation):
 
         # example controller
         sensor = self.agent.get_perception()
+
+        current_time = pygame.time.get_ticks()
+        if self.waiting:
+            if current_time < self.stop_until:
+                self.stepForward(0)
+                return
+            else:
+                self.waiting = False
+                self.ignore_bumper_until = current_time + self.ignore_bumper_duration
+                self.avoid_walls()
+                self.stepForward(1)
+                self.turn_right(random.randint(-2, 2))
+                return
+        
+        if current_time < self.ignore_bumper_until:
+            self.avoid_walls()
+            self.stepForward(1)
+            self.turn_right(random.randint(-2, 2))
+            return
+
+
         if sensor[1] == 1:
-            self.stepForward(0) # move backwards
-        else:
-            self.stepForward(1) # move forward with random velocity
-            # self.turn_right(2 * random.randint(-4, 4)) # turn right or left with random angle velocity
+            self.waiting = True
+            wait_t = random.randint(self.wait_time_min, self.wait_time_max)
+            self.stop_until = current_time + wait_t
+            self.stepForward(0)
+            return
+        
+        self.stepForward(1)
+        self.turn_right(random.randint(-2, 2))
+        
+
 
     def torus(self):
         """
@@ -51,7 +103,7 @@ class MyController(Actuation):
 
 
         """ Implement torus world by manipulating the robot position, here."""
-
+       
 
         self.agent.set_position(robot_position_x, robot_position_y, robot_heading)
 

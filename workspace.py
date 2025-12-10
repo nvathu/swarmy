@@ -15,11 +15,12 @@ from controller.my_controller import MyController
 from sensors.bumper_sensor import BumperSensor
 from world.my_world import My_environment
 from agent.my_agent import MyAgent
+from controller.flocking_controller import MyFlockingController
 
 
 
 # add your controller, if you have more than one controller, add them to the list and specify the percentage of robots that should use this controller in the config.yaml file
-agent_controller = [MyController]
+agent_controller = [MyFlockingController]
 # add your sensors, if you have more than one sensor, add them to the list all sensors are added to each robot
 agent_sensing = [BumperSensor]
 
