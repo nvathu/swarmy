@@ -66,6 +66,9 @@ class BumperSensor(Perception):
             intersection = np.asarray(line.clip(helper_object))
             if intersection [2]>0 :
                 return 1
+            
+       
+
 
         return sensor_val
 

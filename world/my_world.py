@@ -55,3 +55,24 @@ class My_environment(Environment):
         """ your implementation here"""
         pass
 
+    def get_largest_cluster_size(self):
+        clusters = []
+        for agent in self.agentlist:
+            added = False
+            for cluster in clusters:
+                if any(
+                    ((agent.actuation.position[0]-other.actuation.position[0])**2 + 
+                    (agent.actuation.position[1]-other.actuation.position[1])**2)**0.5 
+                    < self.config['neighbor_radius']
+                    for other in cluster
+                ):
+                    cluster.append(agent)
+                    added = True
+                    break
+            if not added:
+                clusters.append([agent])
+        if clusters:
+            return max(len(c) for c in clusters)
+        else:
+            return 0
+

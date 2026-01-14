@@ -1,5 +1,6 @@
 import random
 
+from swarmy import perception
 from swarmy.actuation import Actuation
 import yaml
 
@@ -36,12 +37,39 @@ class MyController(Actuation):
             self.init_pos = False
 
         # example controller
+        # sensor,neighbors = self.agent.get_perception()
+
         sensor = self.agent.get_perception()
-        if sensor[1] == 1:
-            self.stepForward(0) # move backwards
+
+        bumper = sensor[1]
+        neighbors = sensor[2]
+
+
+
+         # ===== NORMAL AGENT =====
+        
+
+        if self.agent.leaving:
+            self.stepForward(5)
+            self.turn_right(random.randint(-40, 40))
+            if neighbors < self.config['cluster_threshold']:
+                self.agent.leaving = False
+            return
+        
+        if neighbors >= self.config['cluster_threshold']:
+            self.stepForward(0)
         else:
-            self.stepForward(1) # move forward with random velocity
-            # self.turn_right(2 * random.randint(-4, 4)) # turn right or left with random angle velocity
+            self.stepForward(self.config['default_velocity'])
+            self.turn_right(random.randint(-10, 10))
+        
+        self.torus()
+
+
+        # if bumper == 1:
+        #     self.stepForward(0) # move backwards
+        # else:
+        #     self.stepForward(1) # move forward with random velocity
+        #     # self.turn_right(2 * random.randint(-4, 4)) # turn right or left with random angle velocity
 
     def torus(self):
         """
@@ -51,6 +79,16 @@ class MyController(Actuation):
 
 
         """ Implement torus world by manipulating the robot position, here."""
+        if robot_position_x < 0:
+            robot_position_x = self.config['world_width']
+        elif robot_position_x > self.config['world_width']:
+            robot_position_x = 0
+
+
+        if robot_position_y < 0:
+            robot_position_y = self.config['world_height']
+        elif robot_position_y > self.config['world_height']:
+            robot_position_y = 0
 
 
         self.agent.set_position(robot_position_x, robot_position_y, robot_heading)

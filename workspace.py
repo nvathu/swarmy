@@ -1,28 +1,44 @@
-# =============================================================================
-# created by:   Samer Al-Magazachi
-# created on:   06/04/2021 -- 13/04/2022
-# version:      0.9
-# status:       prototype
-# =============================================================================
 import yaml
 from swarmy.experiment import Experiment
 
-### load the configuration file, check the config.yaml file for more information and to change to your needs
-with open ('config.yaml', 'r') as file:
+# -----------------------------
+# Load config
+# -----------------------------
+with open('config.yaml', 'r') as file:
     config = yaml.load(file, Loader=yaml.FullLoader)
-## Import uour implementation of the controller, sensor, environment and agent
-from controller.my_controller import MyController
+
+# -----------------------------
+# Import your classes
+# -----------------------------
+from controller.my_controller import MyController         # Normal robot
+from controller.anti_controller import  AntiController  # Anti-agent
 from sensors.bumper_sensor import BumperSensor
+from sensors.neighbor_sensor import NeighborSensor
 from world.my_world import My_environment
 from agent.my_agent import MyAgent
 
+# -----------------------------
+# Controllers and Sensors
+# -----------------------------
+# List of controllers (Normal first, Anti second)
+agent_controller = [MyController, AntiController]
 
+# List of sensors to be added to all robots
+agent_sensing = [BumperSensor, NeighborSensor]
 
-# add your controller, if you have more than one controller, add them to the list and specify the percentage of robots that should use this controller in the config.yaml file
-agent_controller = [MyController]
-# add your sensors, if you have more than one sensor, add them to the list all sensors are added to each robot
-agent_sensing = [BumperSensor]
+# -----------------------------
+# Create Experiment
+# -----------------------------
+exp = Experiment(
+    config=config,
+    agent_controller=agent_controller,
+    agent_sensing=agent_sensing,
+    world=My_environment,
+    agent=MyAgent
+)
 
-exp1 = Experiment(config, agent_controller, agent_sensing, My_environment, MyAgent)
-
-exp1.run(1)
+# -----------------------------
+# Run Simulation
+# -----------------------------
+# rendering = 1: show simulation, 0: run in background
+exp.run(rendering=1)

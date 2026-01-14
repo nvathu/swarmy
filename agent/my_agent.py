@@ -9,6 +9,9 @@ class MyAgent(Agent):
         self.environment = environment
         self.trajectory = []
 
+        self.leaving = False
+   
+
 
 
     def initial_position(self):
