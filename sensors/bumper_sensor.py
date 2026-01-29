@@ -55,18 +55,16 @@ class BumperSensor(Perception):
 
 
         # list of all objects in the environment
-        objects = self.environment.get_agent_object() + [wall[1] for wall in self.environment.get_static_rect_list()]
+        objects = self.environment.get_agent_object() + [wall[1] for wall in self.environment.get_static_rect_list()] +[item[1] for item in self.environment.get_dynamic_rect_list()]
 
         # check if the robot is colliding with any object
-        sensor_val = 0
+        pushing_force = 0
         for idx,line in enumerate(objects):
             if idx == self.agent.unique_id:         # skips the robot itself
                 continue
 
             intersection = np.asarray(line.clip(helper_object))
             if intersection [2]>0 :
-                return 1
+                pushing_force +=1
 
-        return sensor_val
-
-
+        return pushing_force

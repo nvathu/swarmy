@@ -139,4 +139,4 @@ class Experiment():
 
         print('Experiment finished by manual stopping or maximum timesteps reached. Check config.yaml to increase the maximum timesteps.')
         pygame.quit()
-        return None
+        return environment.collected_items_count

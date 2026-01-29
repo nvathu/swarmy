@@ -13,6 +13,7 @@ with open ('config.yaml', 'r') as file:
 ## Import uour implementation of the controller, sensor, environment and agent
 from controller.my_controller import MyController
 from sensors.bumper_sensor import BumperSensor
+from sensors.light_sensor import LightSensor
 from world.my_world import My_environment
 from agent.my_agent import MyAgent
 
@@ -21,7 +22,7 @@ from agent.my_agent import MyAgent
 # add your controller, if you have more than one controller, add them to the list and specify the percentage of robots that should use this controller in the config.yaml file
 agent_controller = [MyController]
 # add your sensors, if you have more than one sensor, add them to the list all sensors are added to each robot
-agent_sensing = [BumperSensor]
+agent_sensing = [BumperSensor, lambda a,e,c: LightSensor(a,e,c,"left"),lambda a,e,c: LightSensor(a,e,c,"right")]
 
 exp1 = Experiment(config, agent_controller, agent_sensing, My_environment, MyAgent)
 

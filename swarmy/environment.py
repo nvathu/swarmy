@@ -39,6 +39,7 @@ class Environment():
         self.width = config['world_width'] #pygame.display.Info().current_w
         self.height = config['world_height'] #pygame.display.Info().current_h
         self.config = config
+        self.collected=0
         
         # list with objects to be plotted
         self.staticRectList = []
@@ -53,10 +54,11 @@ class Environment():
 
         self.clock = pygame.time.Clock()  # create an object to help track time
         self.add_static_rectangle_object()
+        self.add_dynamic_rectangle_object()
         self.add_static_circle_object()
         ### SOLUTION LIGHT DISTRIBUTION ###
-        #self.light_dist = np.zeros((self.width,self.height))
-        #self.defineLight()
+        self.light_dist = np.zeros((self.width,self.height))
+        self.defineLight()
 
     def render_init(self):
         # init basic rendering surface
@@ -75,9 +77,10 @@ class Environment():
     def add_static_rectangle_object(self):
        pass
 
-
+    @abstractmethod
     def add_dynamic_rectangle_object(self,rectangle):
-        self.dynamicRectList.append(rectangle)
+        # self.dynamicRectList.append(rectangle)
+        pass
 
     def add_dynamic_line_object(self,line):
         self.dynamicLineList.append(line)
@@ -91,7 +94,7 @@ class Environment():
 
     @abstractmethod
     def set_background_color(self):
-        self.displaySurface.fill(self.BACKGROUND_COLOR)
+        pass
 
     def get_static_rect_list(self):
         return self.staticRectList
@@ -105,27 +108,10 @@ class Environment():
         return self.agent_object_list
     def get_dynamic_line_list(self):
         return self.dynamicLineList
-    """
+    
+    @abstractmethod
     def defineLight(self):
-        center = np.array([self.width/2,self.height/2])
-        
-        light_dist = np.zeros((self.width,self.height,3))
-        for i in range(self.width):
-            for j in range(self.height):
-                p = np.array([i,j])
-                dist= int((1-np.linalg.norm((center-p)/self.width))*255)
-                light_dist[i][j][0] = int(dist)
-        #test = light_dist[:,:,0]
-        #test = np.roll(test,+350,axis=1)
-        #light_dist[:,:,0] = np.roll(test,+350,axis=0)
-        #light_dist1 = light_dist
-        light_dist1 =light_dist
-        #print(light_dist[:,:,0])
-
-
-        self.light_dist = light_dist1
-        #print(np.min(self.light_dist))
-    """
+        pass
 
 
 #%% Rendering and Helper functions
@@ -159,6 +145,7 @@ class Environment():
             pygame.draw.line(self.displaySurface, x[0], x[1], x[2])
 
         for x in self.dynamicRectList:
+            pygame.draw.rect(self.displaySurface, (255,255,255), x[1])
             pygame.draw.rect(self.displaySurface, x[0], x[1], x[2])
 
 

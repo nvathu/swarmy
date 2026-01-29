@@ -1,3 +1,4 @@
+from turtle import home
 from swarmy.agent import Agent
 import random
 import pygame
@@ -34,10 +35,14 @@ class MyAgent(Agent):
         - Use pygame.draw.lines() to draw the trajectory of the robot and access the surface of the environment with self.environment.displaySurface
         - pygame allows to save an image of the current environment
         """
-        print("Save information not implemented, check my_agent.py")
-        """ your implementation here """
+        # print("Save information not implemented, check my_agent.py")
+        # """ your implementation here """
 
-        pass
+        # pass
+        x, y, _ = self.get_position()
+        self.trajectory.append((x, y))
+        if len(self.trajectory) > 2:
+            pygame.draw.lines(self.environment.displaySurface, (0, 255, 0), False, self.trajectory, 1)
 
 
 
